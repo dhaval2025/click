@@ -3028,6 +3028,9 @@ class Option(Parameter):
         if value is True and self.is_flag and not self.is_bool_flag:
             value = self.flag_value
         elif call and callable(value):
+            # See Parameter.get_default — same rationale (issue #2614).
+            if ctx.resilient_parsing:
+                return None
             value = value()
 
         return value
