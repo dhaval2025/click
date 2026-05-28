@@ -2350,6 +2350,11 @@ class Parameter(ABC):
             value = self.default
 
         if call and callable(value):
+            # In resilient parsing mode (e.g. shell completion) skip
+            # evaluating callable defaults — they may be expensive and have
+            # side effects we don't want during completion. See issue #2614.
+            if ctx.resilient_parsing:
+                return None
             value = value()
 
         return value
