@@ -1,0 +1,35 @@
+# .weaver.yml — Click fork
+# This file overrides Weaver's auto-detected harness for projects whose
+# CI command isn't portable to Weaver's containerized environment.
+# Anyone using Weaver on Click can copy this file as-is.
+
+version: 1
+
+harness:
+  source: github-actions
+  workflows: ["tests.yaml"]
+  # Click's CI runs three jobs by default: tests (matrix tox), race-tests
+  # (nightly), and typing (mypy). For an agent feedback loop we just want
+  # the unit tests.
+  skip_jobs: ["race-tests", "typing"]
+  # Default test command goes through tox + matrix Python versions, which
+  # doesn't work in our single-Python container. Override with a direct
+  # pip + pytest invocation. TIA still selects which test files to run.
+  test_command_override: |
+    uv pip install --system -e . &&
+    uv pip install --system pytest &&
+    pytest -v --tb=short
+
+runner:
+  default: auto
+
+tia:
+  strategies: [filename]
+  fallback: full-suite
+
+tamper:
+  enabled: true
+  block_on_suspect: false
+
+mutation:
+  enabled: false
